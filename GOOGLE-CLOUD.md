@@ -27,4 +27,4 @@ Alternativa ao passo 6: criar `.env.local` com `VITE_GOOGLE_CLIENT_ID=...` (não
 ## Configuração atual (2026-12-07)
 - Conta: Gmail pessoal · Projeto: `Playlist Mixer` (ID `vertical-realm-517101-q9`, sem organização)
 - Tela de permissão: Externo, modo Teste, usuário de teste = Gmail pessoal
-- Cliente OAuth "Playlist Mixer Web", origem `http://localhost:5173`; Client ID em `.env.local`
+- Cliente OAuth "Playlist Mixer Web", origens `http://localhost:5173` e `https://atiliobraga7-crypto.github.io`; Client ID em `.env.local` e na variável `VITE_GOOGLE_CLIENT_ID` do repositório

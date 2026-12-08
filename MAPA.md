@@ -27,4 +27,5 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB), vite-plugin-pwa. Sem backen
 
 Estilo = gênero do álbum (Deezer); estilo do artista = gênero do álbum da sua música mais popular.
 Configuração do Google: ver GOOGLE-CLOUD.md
+Publicado: https://atiliobraga7-crypto.github.io/playlist-mixer/ (GitHub Pages; deploy a cada push em `master` via `.github/workflows/deploy.yml`; Client ID na variável `VITE_GOOGLE_CLIENT_ID` do repositório)
 Dev: `npm run dev` · Build: `npm run build`
