@@ -21,7 +21,12 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB), vite-plugin-pwa. Sem backen
 | `src/screens/ExportFlow.tsx` | Folha de exportação: nova/atualizar, visibilidade, custo × cota, revisão (selos, trocar vídeo, colar link), progresso |
 | `src/data/mixGenerator.ts` | Gerador de mix: até 3 sementes (artista/estilo) com peso → cotas; artista = top + parecidos, estilo = chart do gênero; ≤4 por artista; intercala sementes |
 | `src/screens/MixGenerator.tsx` | Folha do gerador: busca de artista/estilo, atalhos do ranking, pesos, tamanho 20/30/50, adicionar/substituir |
-| `src/screens/Search.tsx` | Tela Buscar: input com debounce, chips de filtro, faixa "Parecidos"; aceita `intent` externo (clique no ranking) |
+| `src/data/taste.ts` | Preferências em `settings` (hook `useSetting`), buscas recentes, músicas que já tem, pulos do modo cartões, perfil de gosto (estilos/artistas do ranking) |
+| `src/data/discover.ts` | Descoberta: prateleiras por nível Familiar/Meio/Novo (estilo atual, parecidos 1 ou 2 passos, estilos nunca usados), Surpreenda-me, lote do modo cartões, Ponte entre estilos (artistas parecidos cruzando os dois charts) |
+| `src/screens/Discover.tsx` | Tela inicial da Busca vazia: controle Familiar↔Novo, prateleiras com cartões, atalhos |
+| `src/screens/CardMode.tsx` | Descobrir uma a uma: ✓/✗/♥, arrastar, setas do teclado; pulos tiram música/artista das sugestões |
+| `src/screens/Bridge.tsx` | Ponte entre dois estilos |
+| `src/screens/Search.tsx` | Tela Buscar: input com debounce, chips de filtro, faixa "Parecidos"; aceita `intent` externo (clique no ranking); lembra a última busca, mostra recentes e "só novidades"; vazia mostra a Descoberta |
 | `src/components/TrackRow.tsx` | Linha de música; carrega o gênero do álbum sob demanda |
 | `src/App.tsx` | Shell: abas (mobile) / 2 colunas (desktop ≥900px) |
 

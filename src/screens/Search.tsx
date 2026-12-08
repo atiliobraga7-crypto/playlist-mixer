@@ -1,10 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { relatedArtists, type ArtistRef } from '../api/deezer';
 import { runSearch, type Filters, type SearchResult } from '../api/search';
 import { TrackRow } from '../components/TrackRow';
+import { trackId } from '../data/db';
 import { STYLES, STYLE_BY_ID } from '../data/styles';
+import {
+  clearRecentSearches,
+  getSetting,
+  ownedTrackIds,
+  putSetting,
+  rememberSearch,
+  searchKey,
+  searchLabel,
+  useRecentSearches,
+  useSetting,
+  type SavedSearch,
+} from '../data/taste';
+import { Discover } from './Discover';
 
 const EMPTY: SearchResult = { tracks: [], artists: [] };
+const LAST_KEY = 'lastSearch';
+const HIDE_KEY = 'hideOwned';
 
 /** Filter set from outside (e.g. a ranking click); `nonce` makes repeated clicks re-apply. */
 export interface SearchIntent {
@@ -22,6 +38,26 @@ export function Search({ intent }: { intent?: SearchIntent }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [pickStyle, setPickStyle] = useState(false);
+  // What the user owned when the results loaded: adding a track does not make it vanish mid-list.
+  const [ownedAtLoad, setOwnedAtLoad] = useState<Set<string>>(new Set());
+  const hideOwned = useSetting(HIDE_KEY, false);
+  const recents = useRecentSearches();
+
+  const restored = useRef(false);
+
+  // Restore the last search when the app opens (unless something else asked for a search).
+  useEffect(() => {
+    getSetting<Filters | undefined>(LAST_KEY, undefined).then((last) => {
+      restored.current = true;
+      if (!last) return;
+      setInput((cur) => cur || last.q);
+      setFilters((cur) => (cur.q || cur.artist || cur.styleId ? cur : last));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (restored.current) putSetting(LAST_KEY, filters);
+  }, [filters]);
 
   // Debounce typing into the query filter.
   useEffect(() => {
@@ -44,8 +80,12 @@ export function Search({ intent }: { intent?: SearchIntent }) {
       return;
     }
     setLoading(true);
-    runSearch(filters)
-      .then((r) => !stale && setResult(r))
+    Promise.all([runSearch(filters), ownedTrackIds()])
+      .then(([r, owned]) => {
+        if (stale) return;
+        setResult(r);
+        setOwnedAtLoad(owned);
+      })
       .catch(() => !stale && setError('Não foi possível buscar agora. Verifique a conexão e tente de novo.'))
       .finally(() => !stale && setLoading(false));
     return () => {
@@ -71,6 +111,23 @@ export function Search({ intent }: { intent?: SearchIntent }) {
   };
 
   const hasFilters = !!(filters.artist || filters.styleId);
+  const isEmpty = !filters.q.trim() && !hasFilters;
+
+  // A search becomes "recent" once it has stayed on screen for a moment with results.
+  useEffect(() => {
+    if (isEmpty || !result.tracks.length) return;
+    const t = setTimeout(() => rememberSearch({ q: filters.q.trim() || undefined, artist: filters.artist, styleId: filters.styleId }), 2000);
+    return () => clearTimeout(t);
+  }, [result, filters, isEmpty]);
+
+  const openSaved = (s: SavedSearch & { similar?: boolean }) => {
+    setInput(s.q ?? '');
+    setPickStyle(false);
+    setFilters({ q: s.q ?? '', artist: s.artist, styleId: s.styleId, similar: !!s.similar });
+  };
+
+  const tracks = hideOwned ? result.tracks.filter((h) => !ownedAtLoad.has(trackId(h.artist, h.title))) : result.tracks;
+  const hiddenCount = result.tracks.length - tracks.length;
 
   return (
     <section className="search">
@@ -107,12 +164,35 @@ export function Search({ intent }: { intent?: SearchIntent }) {
             + estilo
           </button>
         )}
-        {hasFilters && (
-          <button className="chip ghost" onClick={() => (setArtist(undefined), setStyle(undefined))}>
+        {!isEmpty && (
+          <button
+            className={`chip ${hideOwned ? 'active' : ''}`}
+            onClick={() => putSetting(HIDE_KEY, !hideOwned)}
+            title="Esconder músicas que já estão nas suas playlists"
+          >
+            {hideOwned ? '✓ ' : ''}só novidades
+          </button>
+        )}
+        {!isEmpty && (
+          <button className="chip ghost" onClick={() => (setInput(''), openSaved({}))}>
             limpar
           </button>
         )}
       </div>
+
+      {isEmpty && recents.length > 0 && (
+        <div className="strip">
+          <span className="muted">Recentes:</span>
+          {recents.map((r) => (
+            <button key={searchKey(r)} className="chip small" onClick={() => openSaved(r)}>
+              {searchLabel(r)}
+            </button>
+          ))}
+          <button className="chip ghost small" onClick={() => clearRecentSearches()} title="Limpar recentes">
+            ×
+          </button>
+        </div>
+      )}
 
       {pickStyle && (
         <div className="chips wrap">
@@ -148,15 +228,16 @@ export function Search({ intent }: { intent?: SearchIntent }) {
 
       {loading && <p className="muted center">Buscando…</p>}
       {error && <p className="error center">{error}</p>}
-      {!loading && !error && result.tracks.length === 0 && (filters.q || hasFilters) && (
-        <p className="muted center">Nada encontrado.</p>
+      {!loading && !error && tracks.length === 0 && !isEmpty && (
+        <p className="muted center">{hiddenCount ? 'Você já tem todas as músicas desta busca.' : 'Nada encontrado.'}</p>
       )}
-      {!filters.q && !hasFilters && (
-        <p className="muted center hint">Digite uma música ou artista, ou escolha um estilo.</p>
+      {!loading && hiddenCount > 0 && tracks.length > 0 && (
+        <p className="muted small">{hiddenCount} que você já tem foram escondidas.</p>
       )}
+      {isEmpty && <Discover onOpen={openSaved} />}
 
       <ul className="tracks">
-        {result.tracks.map((h) => (
+        {tracks.map((h) => (
           <TrackRow key={`${h.artist}|${h.title}`} hit={h} onArtist={setArtist} onStyle={setStyle} />
         ))}
       </ul>
