@@ -8,9 +8,23 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB), vite-plugin-pwa. Sem backen
 | `src/api/search.ts` | Combina filtros (texto, artista, estilo, parecidos) → lista de músicas |
 | `src/data/db.ts` | Schema Dexie (tracks, artists, playlists, events, apiCache, settings) e `trackId()` |
 | `src/data/styles.ts` | Gêneros do Deezer (id → rótulo) usados como estilos |
-| `src/screens/Search.tsx` | Tela Buscar: input com debounce, chips de filtro, faixa "Parecidos" |
+| `src/data/playlist.ts` | Playlist atual (em `settings`), adicionar/remover, favoritos (♡→♥→♥♥), reordenar, misturar; registra `events` (add/fav/fav2) |
+| `src/data/mix.ts` | Mistura: aleatório, intercalar estilos (rodízio pelo estilo principal), sem repetir artista |
+| `src/screens/PlaylistPanel.tsx` | Painel da playlist: nome, troca/nova/excluir, barra de estilos, arrastar (dnd-kit), botões de mistura |
+| `src/data/ranking.ts` | Ranking calculado dos `events` por período; pesos: adicionar 1 · exportar 2 · ♥ 3 · ♥♥ 5; estilo = estilo principal |
+| `src/data/backup.ts` | Backup/restauração JSON (tracks, playlists, events, settings; cache fora) e limpar cache |
+| `src/screens/Ranking.tsx` | Abas Músicas/Artistas/Estilos, período; clique abre a Busca filtrada |
+| `src/screens/Settings.tsx` | Ajustes: contagens, backup, restaurar, limpar cache |
+| `src/api/google.ts` | Login Google no navegador (Google Identity Services, token em memória ~1 h); Client ID via `VITE_GOOGLE_CLIENT_ID` ou Ajustes |
+| `src/api/youtube.ts` | YouTube Data API v3: busca de vídeo, criar playlist, adicionar item; estimativa local de cota (dia do Pacífico) |
+| `src/data/exporter.ts` | Pontuação de candidatos (canal "Artista - Topic", título, penaliza ao vivo/cover…), busca 1× por música (`Track.yt`), exportação retomável (`Playlist.export.exportedTrackIds`) |
+| `src/screens/ExportFlow.tsx` | Folha de exportação: nova/atualizar, visibilidade, custo × cota, revisão (selos, trocar vídeo, colar link), progresso |
+| `src/data/mixGenerator.ts` | Gerador de mix: até 3 sementes (artista/estilo) com peso → cotas; artista = top + parecidos, estilo = chart do gênero; ≤4 por artista; intercala sementes |
+| `src/screens/MixGenerator.tsx` | Folha do gerador: busca de artista/estilo, atalhos do ranking, pesos, tamanho 20/30/50, adicionar/substituir |
+| `src/screens/Search.tsx` | Tela Buscar: input com debounce, chips de filtro, faixa "Parecidos"; aceita `intent` externo (clique no ranking) |
 | `src/components/TrackRow.tsx` | Linha de música; carrega o gênero do álbum sob demanda |
 | `src/App.tsx` | Shell: abas (mobile) / 2 colunas (desktop ≥900px) |
 
 Estilo = gênero do álbum (Deezer); estilo do artista = gênero do álbum da sua música mais popular.
+Configuração do Google: ver GOOGLE-CLOUD.md
 Dev: `npm run dev` · Build: `npm run build`

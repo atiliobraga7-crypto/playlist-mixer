@@ -6,7 +6,15 @@ import { STYLES, STYLE_BY_ID } from '../data/styles';
 
 const EMPTY: SearchResult = { tracks: [], artists: [] };
 
-export function Search() {
+/** Filter set from outside (e.g. a ranking click); `nonce` makes repeated clicks re-apply. */
+export interface SearchIntent {
+  q?: string;
+  artist?: ArtistRef;
+  styleId?: number;
+  nonce: number;
+}
+
+export function Search({ intent }: { intent?: SearchIntent }) {
   const [input, setInput] = useState('');
   const [filters, setFilters] = useState<Filters>({ q: '', similar: false });
   const [result, setResult] = useState<SearchResult>(EMPTY);
@@ -17,9 +25,16 @@ export function Search() {
 
   // Debounce typing into the query filter.
   useEffect(() => {
-    const t = setTimeout(() => setFilters((f) => ({ ...f, q: input })), 400);
+    const t = setTimeout(() => setFilters((f) => (f.q === input ? f : { ...f, q: input })), 400);
     return () => clearTimeout(t);
   }, [input]);
+
+  useEffect(() => {
+    if (!intent) return;
+    setInput(intent.q ?? '');
+    setPickStyle(false);
+    setFilters({ q: intent.q ?? '', artist: intent.artist, styleId: intent.styleId, similar: false });
+  }, [intent]);
 
   useEffect(() => {
     let stale = false;

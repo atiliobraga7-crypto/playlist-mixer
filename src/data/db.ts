@@ -7,14 +7,17 @@ export interface Track {
   artistId: number;
   album?: string;
   albumId?: number;
+  duration?: number; // seconds
   styles: number[]; // Deezer genre ids
   weight: 0 | 1 | 2;
+  /** YouTube match, found once at export time and reused by every playlist. */
   yt?: {
-    videoId: string;
-    videoTitle: string;
-    channel: string;
-    confidence: number;
-    confirmed: boolean;
+    videoId?: string; // undefined = searched but nothing found
+    videoTitle?: string;
+    channel?: string;
+    confidence: 'high' | 'medium' | 'low' | 'none';
+    confirmed: boolean; // chosen or approved by the user
+    candidates: { videoId: string; title: string; channel: string }[];
     resolvedAt: number;
   };
 }

@@ -17,6 +17,7 @@ export interface TrackHit {
   artistId: number;
   album?: string;
   albumId?: number;
+  duration?: number; // seconds
 }
 
 type Prio = 'high' | 'low';
@@ -108,6 +109,7 @@ const toHit = (t: any): TrackHit => ({
   artistId: t.artist?.id,
   album: t.album?.title,
   albumId: t.album?.id,
+  duration: t.duration,
 });
 
 const hits = (data: any): TrackHit[] =>
